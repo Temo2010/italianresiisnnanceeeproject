@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Italian Renaissance: A Documentary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #c5a059;
+            --dark-bg: #0a0a0a;
+            --parchment: #e2d1b0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--parchment);
+            font-family: 'Merriweather', serif;
+            overflow-x: hidden;
+            line-height: 1.75;
+            font-weight: 300;
+        }
+
+        /* --- CHAPTER NAVIGATION (The Timeline) --- */
+        .timeline-nav {
+            position: fixed;
+            right: 50px;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1100;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 18px;
+            pointer-events: auto;
+            padding: 8px 18px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.0), rgba(0,0,0,0.06));
+            border-radius: 40px;
+            backdrop-filter: blur(6px) saturate(120%);
+        }
+
+        .timeline-line {
+            position: absolute;
+            height: 1px;
+            width: calc(100% - 40px);
+            left: 20px;
+            top: 50%;
+            background: linear-gradient(to right, transparent, var(--gold), transparent);
+            z-index: -1;
+            border-radius: 2px;
+        }
+
+        .chapter-node {
+            width: 10px;
+            height: 10px;
+            background: var(--dark-bg);
+            border: 1px solid var(--gold);
+            margin: 25px 0;
+            border-radius: 50%;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .chapter-node.active {
+            background: var(--gold);
+            box-shadow: 0 0 15px var(--gold);
+            transform: scale(1.5);
+        }
+
+        .chapter-node::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 30px;
+            top: -5px;
+            font-family: 'Cinzel Decorative';
+            font-size: 10px;
+            color: var(--gold);
+            opacity: 0;
+            transition: 0.3s;
+            white-space: nowrap;
+            letter-spacing: 2px;
+        }
+
+        .chapter-node.active::after { opacity: 1; right: 40px; }
+
+        /* --- CINEMATIC SECTIONS --- */
+        section {
+            position: relative;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 10%;
+        }
+
+        .bg-wrap {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        .bg-wrap::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.22);
+            pointer-events: none;
+            z-index: 0;
+            transition: background .25s ease;
+        }
+
+        .quotes {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s ease-out;
+}
+
+section.active .quotes {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+        .bg-img {
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: -2;
+            filter: brightness(0.28) sepia(0.2) contrast(0.95);
+            transition: transform 10s linear; 
+        }
+
+        section.active .bg-img {
+            transform: scale(1.15) translate(10px, -10px);
+        }
+
+        .content {
+            max-width: 600px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.2s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        section.active .content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 0.6rem;
+            text-shadow: 2px 2px 12px rgba(0,0,0,0.8);
+            letter-spacing: 1px;
+        }
+
+        p {
+            font-size: 1.15rem;
+            text-shadow: 1px 1px 6px rgba(0,0,0,0.9);
+        }
+
+        .summary {
+            margin-top: 0.9rem;
+            color: rgba(226,209,176,0.9);
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .highlights {
+            margin-top: 0.8rem;
+            padding-left: 1.1rem;
+            list-style: disc inside;
+            color: rgba(226,209,176,0.95);
+            font-size: 1rem;
+        }
+
+        .meta {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: rgba(226,209,176,0.6);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 3px;
+        }
+
+        .date {
+            display: block;
+            font-family: 'Playfair Display';
+            font-size: 1rem;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            color: rgba(226, 209, 176, 0.6);
+        }
+
+        .next-btn {
+            margin-top: 30px;
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 12px 28px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover { 
+            background: var(--gold);
+            color: var(--dark-bg);
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 20px rgba(197,160,89,0.2); 
+        }
+
+        /* --- EXTENDED STORY STYLES (Machiavelli) --- */
+        .read-more-btn {
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-style: italic;
+            cursor: pointer;
+            margin-top: 15px;
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .read-more-btn:hover {
+            color: #fff;
+        }
+
+        .read-more-btn .arrow {
+            transition: transform 0.4s ease;
+            font-size: 0.8rem;
+        }
+
+        .read-more-btn.open .arrow {
+            transform: rotate(-180deg);
+        }
+
+        .extended-story {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            opacity: 0;
+            margin-top: 0;
+        }
+
+        .extended-story.expanded {
+            max-height: 40vh; /* Keeps it contained on screen */
+            opacity: 1;
+            margin-top: 15px;
+            overflow-y: auto;
+            padding-right: 15px;
+            border-left: 1px solid rgba(197,160,89,0.3);
+            padding-left: 20px;
+        }
+
+        /* Custom Scrollbar for the extended story */
+        .extended-story::-webkit-scrollbar {
+            width: 4px;
+        }
+        .extended-story::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+            border-radius: 4px;
+        }
+        .extended-story::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 4px;
+        }
+
+        .extended-story p {
+            font-size: 0.95rem;
+            color: rgba(226,209,176,0.85);
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 800px) {
+            h2 { font-size: 2rem; }
+        }
+
+        .start-btn {
+            margin-top: 2.2rem;
+            display: inline-block;
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 14px 38px;
+            font-size: clamp(14px, 2.2vw, 22px);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: none;
+            transition: background .25s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+        .start-btn:hover { background: var(--gold); color: var(--dark-bg); transform: translateY(-6px); box-shadow: 0 28px 68px rgba(0,0,0,0.7); }
+
+        section.alt-left { background: linear-gradient(90deg, rgba(197,160,89,0.03), transparent 40%); }
+        section.alt-right { background: linear-gradient(270deg, rgba(197,160,89,0.03), transparent 40%); }
+        section.alt-left .content { margin-left: 0; text-align: left; transform-origin: left; }
+        section.alt-right .content { margin-left: auto; text-align: right; transform-origin: right; }
+        @media (max-width: 800px) { section.alt-left .content, section.alt-right .content { text-align: center; margin: 0 auto; } }
+
+        .hero-inner { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position: relative; padding: 6vh 2vw; height:100%; z-index:2; max-width: 1200px; margin: 0 auto; }
+
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: clamp(4rem, 9.5vw, 9.5rem);
+            line-height: 0.86;
+            margin: 0;
+            color: #fff;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            z-index:2;
+            pointer-events:none;
+            -webkit-text-stroke: 0.6px rgba(0,0,0,0.35);
+            text-shadow: 0 8px 30px rgba(0,0,0,0.55);
+            max-width: 92%;
+            word-break: break-word;
+        }
+
+        .start-btn { pointer-events: auto; margin-top: 1.6rem; }
+        .hero-subtitle { margin-top: 0.6rem; font-family: 'Playfair Display', serif; color: rgba(255,255,255,0.92); font-size: clamp(1rem, 1.6vw, 1.35rem); letter-spacing: 2px; text-transform: none; z-index:2; }
+
+        .character-guy {
+            position: absolute;
+            right: 6%;
+            bottom: 6%;
+            width: clamp(110px, 14vw, 320px);
+            z-index: 6;
+            transform: translateY(6%);
+            pointer-events: none;
+            filter: drop-shadow(0 18px 40px rgba(0,0,0,0.5));
+            transition: transform .35s ease, opacity .25s ease;
+        }
+
+
+
+        .quotes {
+    margin-top: 20px;
+    padding-left: 15px;
+    border-left: 3px solid var(--gold);
+}
+
+.quotes h3 {
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+}
+
+.quotes blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: rgba(226,209,176,0.95);
+    margin: 10px 0;
+    padding-left: 12px;
+    border-left: 2px solid rgba(197,160,89,0.6);
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.INFO{
+color: darkgrey;
+font-size: smaller;
+
+
+}
+
+.INFO a{
+
+    color: darkgray;
+    text-decoration: none;
+    transition: 0.3s;
+
+
+}
+
+.INFO a:hover{
+
+    color: #c5a059;
+}
+
+
+        @media (max-width: 900px) { .character-guy { width: clamp(90px, 20vw, 220px); right: 4%; bottom: 4%; } }
+        @media (max-width: 520px) { .character-guy { display: none; } }
+
+        .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; filter: blur(6px) brightness(0.22) saturate(0.95) contrast(0.95); transform: scale(1.03); transition: filter .35s ease, transform .6s ease; }
+        .hero .bg-wrap .bg-img { z-index: -4; opacity: 0.12; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="timeline-nav">
+        <div class="timeline-line"></div>
+        <div class="chapter-node" data-label="" onclick="scrollToSec('ero')"></div>
+        <div class="chapter-node active" data-label="" onclick="scrollToSec('ch1')"></div>
+        <div class="chapter-node" data-label="" onclick="scrollToSec('ch2')"></div>
+        <div class="chapter-node" data-label="" onclick="scrollToSec('ch3')"></div>
+        <div class="chapter-node" data-label="" onclick="scrollToSec('ch4')"></div>
+        <div class="chapter-node" data-label="" onclick="scrollToSec('ch5')"></div>
+    </nav>
+
+    <section id="ero" class="hero">
+        <div class="bg-wrap">
+            <video class="bg-video" id="hero-video" autoplay muted loop playsinline poster="leaning-tower.png">
+                <source src="The Renaissance - The Age of Michelangelo and Leonardo da Vinci (1_2)  DW Documentary - DW Documentary (360p, h264).mp4" type="video/mp4">
+            </video>
+            <div class="bg-img" style="background-image: url('leaning-tower.png'); filter: brightness(0.18) contrast(1.05);"></div>
+        </div>
+        <div class="hero-inner">
+            <h1 class="hero-title">The Italian Revolution</h1>
+            <p class="hero-subtitle">A Cinematic Journey Through Ideas &amp; Art</p>
+            <p class="INFO">
+Info taken from <BR>
+<a href="Niccolò Machiavelli Biography - Owl Eyes.html" target="_blank">Owl Eyes</a> -
+<a href="Niccolò Machiavelli - Wikipedia.html" target="_blank">Wikipedia</a> -
+<a href="https://ai.google/" target="_blank">Google AI</a> -
+<a href="https://gemini.google.com/" target="_blank">Gemini</a>
+</p>
+            <button class="start-btn" id="start-btn">Start</button>
+        </div>
+    </section>
+
+    <section id="ch1" class="alt-left active">
+        <div class="bg-wrap">
+            <div class="bg-img" style="background-image: url('nirolfix-the-morra-3582694_1920.jpg');"></div>
+        </div>
+        <div class="content">
+            <span class="date">FLORENCE • 1450</span>
+            <h2>The Italian Awakening</h2>
+            <p>Italy experiences a rebirth of ideas and art. Wealthy city-states like Florence ignite a revolution of humanism, where thinkers and artists redefine the role of man and the state.</p>
+            <p class="summary">Florence becomes a hub for patrons, workshops and academies. Artists experiment with perspective, anatomy and classical forms, producing work that blends technical mastery with philosophical depth.</p>
+            <div class="meta">Notable figures: Donatello · Brunelleschi · Botticelli</div>
+            <button class="next-btn" type="button">Next &#8594;</button>
+        </div>
+    </section>
+
+    <section id="ch2" class="alt-right">
+        <div class="bg-wrap">
+            <div class="bg-img" style="background-image: url('image.png');"></div>
+        </div>
+        <div class="content">
+            <span class="date">VENICE • 1527</span>
+            <h2>The Political Struggle</h2>
+            <p>Italian city-states face constant wars, shifting alliances, and foreign invasions. Leadership in a divided Italy highlights the need for realistic, often ruthless, approaches to governance.</p>
+            <p class="summary">Frequent conflicts, mercenary forces and the Sack of Rome (1527) underscore the precariousness of Italian independence, demonstrating how military technologies and diplomacy reshape power.</p>
+            <div class="meta">Consequences: Decline of autonomy · Increased foreign influence</div>
+            <button class="next-btn" type="button">Next &#8594;</button>
+        </div>
+    </section>
+
+    <section id="ch3" class="alt-left">
+        <div class="bg-wrap">
+            <div class="bg-img" style="background-image: url('6_maggio_1945_liberazione_torino-1024x714.webp');"></div>
+        </div>
+        <div class="content">
+            <span class="date">ITALY • 1600</span>
+            <h2>Legacy of the Revolution</h2>
+            <p>The ideas of the humanists spread beyond Italy, influencing politics and philosophy across Europe. The Italian Renaissance ends as a period of artistic and intellectual revolution.</p>
+            <p class="summary">The artistic and intellectual breakthroughs of this era travel with scholars, merchants and diplomats — underpinning later scientific advances, statecraft, and cultural shifts across Europe.</p>
+            <div class="meta">Lasting impact: Art · Science · Politics · Philosophy</div>
+            <button class="next-btn" type="button">Next &#8594;</button>
+        </div>
+    </section>
+
+    <section id="ch4" class="alt-right">
+        <div class="bg-wrap">
+            <div class="bg-img" style="background-image: url('circa-1500-niccolo-machiavelli-italian-diplomat-and-political-theorist-served-in-florentine.webp');"></div>
+        </div>
+        <div class="content">
+            <span class="date">FLORENCE • 1469 - 1527</span>
+            <h2>Niccolò Machiavelli</h2>
+            <p>A diplomat, philosopher, and writer, Machiavelli is deeply misunderstood. Best known for <em>The Prince</em>, his life was defined by a desperate love for his city and a devastating fall from grace.</p>
+            
+            <button class="read-more-btn" id="read-more-btn">Read Full Story <span class="arrow">&#9660;</span></button>
+            
+            <div class="extended-story" id="extended-story">
+                <p><strong>The Rise:</strong> Born in Florence, Machiavelli rose to prominence at 29 as the Second Chancellor of the Florentine Republic. For 14 years, he rode across Europe as a diplomat. It was during these missions he met Cesare Borgia, a ruthless leader whose cunning tactics deeply fascinated Machiavelli.</p>
+                
+                <p><strong>The Fall:</strong> In 1512, disaster struck. The powerful Medici family, backed by papal troops, overthrew the Republic and returned to power. Machiavelli was stripped of his office. A year later, falsely accused of conspiracy, he was thrown into a dungeon, subjected to the strappado (a brutal form of torture), and eventually exiled to a small farming estate in San Casciano.</p>
+                
+                <p><strong>The Exile & Masterpieces:</strong> Stripped of the political life he craved, Machiavelli turned to his desk. By day, he drank with local butchers; by night, he dressed in his old diplomatic robes and conversed with ancient historians. It was in this painful isolation that he penned <em>The Prince</em>—partly as a desperate job application to the Medici, and partly as a brutal observation of how power truly operates in a chaotic world.</p>
+                
+                <p><strong>The Legacy:</strong> Though his name became synonymous with deception ("Machiavellian"), his other great work, <em>Discourses on Livy</em>, reveals his true heart: a devout republican who believed in the liberty of the people. He died in 1527, shortly after Florence became a republic once again—but the new regime, ironically, mistrusted him too much to give him a job.</p>
+            </div>
+
+            <div class="quotes">
+    <h3>Famous Quotes</h3>
+    <blockquote>"It is better to be feared than loved, if you cannot be both."</blockquote>
+    <blockquote>"The ends justify the means."</blockquote>
+    <blockquote>"Men in general judge more from appearances than from reality."</blockquote>
+</div>
+
+            
+            <button class="next-btn" type="button">Next &#8594;</button>
+        </div>
+           
+        </div>
+    </section>
+
+      <section id="ch5" class="alt-left">
+        <div class="bg-wrap">
+            <div class="bg-img" style="background-image: url('vintagepicsoldworlditaly17-1082x1200.webp');"></div>
+        </div>
+        <div class="content">
+            <span class="date">The Team</span>
+            <h2>About Us</h2>
+            <p>Motaem : Programming - Web Dev - Web Design</p>
+            <p>Omar Hamza : Revision - Design Help - Info</p>
+            <p>Zain : Info - Revision</p>
+            <p>Youssif  : Revision</p>
+           
+            <button class="next-btn" type="button">Back to Start &#8634;</button>
+        </div>
+    </section>
+
+    
+
+    <script>
+        const sections = document.querySelectorAll('section');
+        const nodes = document.querySelectorAll('.chapter-node');
+
+        // Scroll Function for clicking dots
+        function scrollToSec(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Observer to trigger animations and update timeline
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    sections.forEach(s => s.classList.remove('active'));
+                    entry.target.classList.add('active');
+
+                    const id = entry.target.getAttribute('id');
+                    nodes.forEach(node => {
+                        node.classList.remove('active');
+                        if(node.getAttribute('onclick').includes(id)) {
+                            node.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, { threshold: 0.6 });
+
+        sections.forEach(section => observer.observe(section));
+
+        // Next-button behavior
+        const nextButtons = document.querySelectorAll('.next-btn');
+        nextButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const current = btn.closest('section');
+                let next = current.nextElementSibling;
+                while (next && next.tagName !== 'SECTION') next = next.nextElementSibling;
+                if (next) {
+                    next.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    sections[0].scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Start Button
+        document.addEventListener('DOMContentLoaded', () => {
+            const start = document.getElementById('start-btn');
+            if (!start) return;
+            start.addEventListener('click', (e) => {
+                e.preventDefault();
+                const first = document.getElementById('ch1');
+                if (first) {
+                    first.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // "Read Full Story" Toggle Logic
+        const readMoreBtn = document.getElementById('read-more-btn');
+        const extendedStory = document.getElementById('extended-story');
+
+        if (readMoreBtn && extendedStory) {
+            readMoreBtn.addEventListener('click', () => {
+                extendedStory.classList.toggle('expanded');
+                readMoreBtn.classList.toggle('open');
+                
+                if (extendedStory.classList.contains('expanded')) {
+                    readMoreBtn.innerHTML = 'Show Less <span class="arrow">&#9650;</span>';
+                } else {
+                    readMoreBtn.innerHTML = 'Read Full Story <span class="arrow">&#9660;</span>';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
